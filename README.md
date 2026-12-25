@@ -1,26 +1,32 @@
-Wholesale Demand & Replenishment Analytics
+# Wholesale Demand & Replenishment Analytics
+
 An end-to-end analytics project that turns 1.07M real wholesale transaction
 lines into demand forecasts, ABC-XYZ product segmentation, and a tested
 replenishment policy (reorder point + safety stock).
-Status: Phase 1 — ingestion & data quality (in progress)
-Business questions
-Which SKUs drive revenue, and how concentrated is demand? (ABC)
-Which SKUs are predictable vs erratic? (XYZ)
-How much demand is lost to returns and cancellations, and where?
-What reorder point and safety stock would each A/B SKU need at a 95%
+
+**Status:** Phase 1 — ingestion & data quality (in progress)
+
+## Business questions
+1. Which SKUs drive revenue, and how concentrated is demand? (ABC)
+2. Which SKUs are predictable vs erratic? (XYZ)
+3. How much demand is lost to returns and cancellations, and where?
+4. What reorder point and safety stock would each A/B SKU need at a 95%
    service level?
-How would that policy have performed historically — fill rate, stockout
+5. How would that policy have performed historically — fill rate, stockout
    days, average inventory value?
-Data
+
+## Data
 UCI Online Retail II (Chen, 2012), CC BY 4.0 — 1,067,371 invoice lines,
 Dec 2009–Dec 2011, from a UK online retailer with many wholesale customers.
 Raw data is not committed to this repo; it is fetched by script (Phase 1).
-Stack
+
+## Stack
 Python (pandas) · DuckDB + SQL · Power BI
-Roadmap
-Phase 1: Ingestion & data-quality report
-Phase 2: Star-schema warehouse (DuckDB)
-Phase 3: Demand analysis (ABC-XYZ, returns/cancellations)
-Phase 4: Forecasting baselines with backtesting
-Phase 5: Replenishment policy + simulation
-Phase 6: Power BI dashboard + findings write-up
+
+## Roadmap
+- [ ] Phase 1: Ingestion & data-quality report
+- [ ] Phase 2: Star-schema warehouse (DuckDB)
+- [ ] Phase 3: Demand analysis (ABC-XYZ, returns/cancellations)
+- [ ] Phase 4: Forecasting baselines with backtesting
+- [ ] Phase 5: Replenishment policy + simulation
+- [ ] Phase 6: Power BI dashboard + findings write-up
