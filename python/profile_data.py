@@ -48,6 +48,14 @@ print("Cancel + Negative : ", (is_cancel & is_Negative).sum())
 print("Not Cancel + Negative : ", (~is_cancel & is_Negative).sum())
 print("Cancel + Not Negative : ", (is_cancel & ~is_Negative).sum())
 
-print(combined["Description","Quantity"].nsmallest(3, "Quantity"))
-print(combined["Description","Quantity"].nlargest(3, "Quantity"))
+print(combined.nsmallest(3, "Quantity"))
+print(combined.nlargest(3, "Quantity"))
 print(combined.nsmallest(3, "Price"))
+
+"""Non Product Stock Codes"""
+
+codes = combined["StockCode"].astype(str)
+non_product = combined[~codes.str.contains(r"\d",na=False)]
+print("Non product code lines: ",len(non_product))
+print(non_product["StockCode"].value_counts())
+print(non_product.groupby("StockCode")["Description"].first())
