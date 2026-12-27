@@ -24,7 +24,12 @@ Raw data is not committed to this repo; it is fetched by script (Phase 1).
 Python (pandas) · DuckDB + SQL · Power BI
 
 ## Roadmap
-- [ ] Phase 1: Ingestion & data-quality report
+- [x] Phase 1: Ingestion & data-quality report
+- [ ] Phase 2: Star-schema warehouse (DuckDB)
+- [ ] Phase 3: Demand analysis (ABC-XYZ, returns/cancellations)
+- [ ] Phase 4: Forecasting baselines with backtesting
+- [ ] Phase 5: Replenishment policy + simulation
+- [ ] Phase 6: Power BI dashboard + findings write-up
 
 ## Phase 1 findings (data quality)
 
@@ -40,9 +45,3 @@ Python (pandas) · DuckDB + SQL · Power BI
   accounting lines are labelled via `line_type`, not deleted.
 - Cleaned data is saved as parquet for fast loading;
   see docs/data_dictionary.md.
-  
-- [ ] Phase 2: Star-schema warehouse (DuckDB)
-- [ ] Phase 3: Demand analysis (ABC-XYZ, returns/cancellations)
-- [ ] Phase 4: Forecasting baselines with backtesting
-- [ ] Phase 5: Replenishment policy + simulation
-- [ ] Phase 6: Power BI dashboard + findings write-up
