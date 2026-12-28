@@ -4,7 +4,7 @@ An end-to-end analytics project that turns 1.07M real wholesale transaction
 lines into demand forecasts, ABC-XYZ product segmentation, and a tested
 replenishment policy (reorder point + safety stock).
 
-**Status:** Phase 1 — ingestion & data quality (in progress)
+**Status:** Phase 1 complete — ingestion & data quality. Phase 2 (DuckDB warehouse) next.
 
 ## Business questions
 1. Which SKUs drive revenue, and how concentrated is demand? (ABC)
