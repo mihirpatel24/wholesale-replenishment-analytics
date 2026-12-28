@@ -37,7 +37,7 @@ df["line_type"] = np.select(
 
 df["has_customer"] = df["Customer ID"].notna()
 df["is_zero_price"] = df["Price"] == 0
-df["REVENUE"] = df["Quantity"] * df["Price"]
+df["revenue"] = df["Quantity"] * df["Price"]
 
 print(df["line_type"].value_counts())
 print("Missing Customers: ", (~df["has_customer"]).sum())
