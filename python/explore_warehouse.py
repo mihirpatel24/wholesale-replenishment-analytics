@@ -39,3 +39,35 @@ print(con.execute("""SELECT stock_code, description,
         GROUP BY stock_code, description
         ORDER BY revenue DESC
         LIMIT 10""").fetchdf())
+
+"""Key Checks"""
+
+print(con.execute("""
+        SELECT COUNT(*) AS products, 
+        SUM(CASE WHEN descriptions > 1 THEN 1 ELSE 0 END) AS multi_description
+        FROM (
+                SELECT stock_code, COUNT(DISTINCT description) AS descriptions
+                FROM invoice_lines
+                GROUP BY stock_code
+        )
+        """).fetchdf())
+
+print(con.execute("""SELECT COUNT(*) AS Customers,
+                SUM(CASE WHEN countries > 1 then 1 ELSE 0 END) AS multi_country
+                FROM (
+                        SELECT customer_id, COUNT(DISTINCT country) AS countries
+                        FROM invoice_lines
+                        WHERE customer_id IS NOT NULL
+                        GROUP BY customer_id
+                )""").fetchdf())
+
+print(con.execute("""SELECT stock_code, description, COUNT(*) AS lines
+                FROM invoice_lines
+                WHERE stock_code IN (
+                        SELECT stock_code FROM invoice_lines
+                        GROUP BY stock_code
+                        HAVING COUNT(DISTINCT description) > 1
+                )
+                GROUP BY stock_code, description
+                ORDER BY stock_code, lines DESC
+                LIMIT 30""").fetchdf())
