@@ -1,0 +1,35 @@
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[1]
+DB = ROOT / "data" / "processed" / "warehouse.duckdb"
+
+con = duckdb.connect(str(DB), read_only = True)
+
+print(con.execute("describe fact_invoice_lines").fetchdf())
+
+"""gross vs net by line type"""
+
+print(con.execute("""SELECT line_type,
+    Count(*) AS lines,
+    SUM(quantity) AS units,
+    ROUND(SUM(revenue),2) AS revenue
+    FROM fact_invoice_lines
+    GROUP BY line_type
+    ORDER BY lines DESC""").fetchdf())
+
+"""net demand per product"""
+
+print(con.execute("""SELECT f.stock_code,
+    p.description,
+        ROUND(SUM(CASE WHEN f.line_type = 'sale' THEN f.revenue ELSE 0 END),2) AS gross_revenue,
+        ROUND(SUM(f.revenue),2) AS net_revenue,
+        SUM(f.quantity) AS net_quantity,
+        COUNT(DISTINCT CASE WHEN f.line_type = 'sale' THEN f.invoice END) AS sale_invoices
+    FROM fact_invoice_lines f
+    JOIN dim_product p ON f.stock_code = p.stock_code
+    WHERE f.line_type IN ('sale','cancellation','adjustment')
+    GROUP BY f.stock_code, p.description
+    ORDER BY net_revenue DESC
+    LIMIT 10""").fetchdf())
