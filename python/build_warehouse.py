@@ -13,21 +13,29 @@ con.execute(f"CREATE OR REPLACE VIEW invoice_lines AS SELECT * FROM read_parquet
 
 """dim_product"""
 
-con.execute("""CREATE OR REPLACE TABLE dim_product AS
-    SELECT stock_code, description, is_non_product
-    FROM (
-        SELECT stock_Code,
-            TRIM(description) as description,
-            NOT regexp_matches(stock_code,'[0-9]') as is_non_product,
-            ROW_NUMBER() OVER(
-                PARTITION BY stock_code
-                ORDER BY COUNT(*) DESC
-            ) AS rn
+con.execute("""
+    CREATE OR REPLACE TABLE dim_product AS
+    SELECT codes.stock_code,
+           COALESCE(best.description, 'UNKNOWN') AS description,
+           NOT regexp_matches(codes.stock_code, '[0-9]') AS is_non_product
+    FROM (SELECT DISTINCT stock_code FROM invoice_lines) AS codes
+    LEFT JOIN (
+        SELECT stock_code, description
+        FROM (
+            SELECT stock_code,
+                   TRIM(description) AS description,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY stock_code
+                       ORDER BY COUNT(*) DESC
+                   ) AS rn
             FROM invoice_lines
             WHERE description IS NOT NULL
             GROUP BY stock_code, TRIM(description)
-    )
-    WHERE rn = 1""")
+        )
+        WHERE rn = 1
+    ) AS best
+    ON codes.stock_code = best.stock_code
+""")
 
 print(con.execute("SELECT COUNT(*) AS products FROM dim_product").fetchdf())
 
@@ -42,7 +50,7 @@ con.execute("""CREATE OR REPLACE TABLE dim_customer AS
                 ORDER BY COUNT(*) DESC
             ) AS rn
             FROM invoice_lines
-            WHERE country IS NOT NULL
+            WHERE country IS NOT NULL AND NOT isnan(customer_id)
             GROUP BY customer_id, country
     )
     WHERE rn = 1""")
@@ -67,3 +75,31 @@ con.execute("""CREATE OR REPLACE TABLE dim_date AS
 
 print(con.execute("SELECT COUNT(*) AS days FROM dim_date").fetchdf())
 
+print(con.execute("describe invoice_lines").fetchdf())
+
+con.execute("""
+    CREATE OR REPLACE TABLE fact_invoice_lines AS
+    SELECT invoice,
+           CAST(invoice_date AS DATE) AS date_key,
+           invoice_date,
+           stock_code,
+           CASE WHEN isnan(customer_id) THEN NULL ELSE customer_id END AS customer_id,
+           line_type,
+           quantity,
+           price,
+           revenue,
+           has_customer,
+           is_zero_price
+    FROM invoice_lines
+""")
+
+print(con.execute("SELECT COUNT(*) AS fact_rows FROM fact_invoice_lines").fetchdf())
+
+print(con.execute("""
+    SELECT COUNT(*) AS joined_rows,
+           ROUND(SUM(f.revenue), 2) AS joined_revenue
+    FROM fact_invoice_lines f
+    JOIN dim_product p ON f.stock_code = p.stock_code
+    JOIN dim_date d ON f.date_key = d.date_key
+    WHERE f.line_type = 'sale'
+""").fetchdf())
