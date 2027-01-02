@@ -57,3 +57,42 @@ print(con.execute("""
                SUM(net_revenue) AS net_total
         FROM mart_product_net_demand                
         """).fetchdf())
+
+""" Cancellation line_type for non_products"""
+
+print(con.execute("""
+        SELECT p.is_non_product, 
+            f.line_type,
+            COUNT(*) AS lines,
+            ROUND(SUM(f.revenue),2) AS revenue
+            FROM dim_product p
+            JOIN fact_invoice_lines f ON f.stock_code = p.stock_code
+            GROUP BY p.is_non_product, f.line_type
+            ORDER BY p.is_non_product, f.line_type""").fetchdf())
+
+"""Highest Cancellation per product"""
+
+print(con.execute("""  
+        SELECT d.stock_code,
+            p.description,
+            d.gross_revenue,
+            d.net_revenue,
+            ROUND(((d.gross_revenue - d.net_revenue)/d.gross_revenue * 100),2) AS cancellation_rate_pct,
+            d.sale_invoices
+        FROM mart_product_net_demand d
+        JOIN dim_product p ON d.stock_code = p.stock_code
+        WHERE d.gross_revenue >= 10000
+        ORDER BY cancellation_rate_pct DESC
+        LIMIT 10""").fetchdf())
+
+"""Cancellation by month"""
+
+print(con.execute("""
+        SELECT DATE_trunc('month',f.invoice_date) AS month,
+            COUNT(*) AS cancellation_lines,
+            SUM(f.revenue) AS revenue
+        FROM fact_invoice_lines f
+        JOIN dim_product p ON p.stock_code = f.stock_code
+        WHERE ((NOT p.is_non_product) AND (f.line_type = 'cancellation'))
+        GROUP BY DATE_trunc('month',f.invoice_date)
+        ORDER BY DATE_trunc('month',f.invoice_date)""").fetchdf())
